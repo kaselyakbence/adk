@@ -1,26 +1,50 @@
-# ADK Washing App
+# ADK Website
 
-A full-stack community web app for the Allee der Kosmonauten student
-dormitory, built end-to-end (frontend, backend, infrastructure) as a side
-project to pitch a live washing-machine booking system to dorm leadership.
+A bilingual website and installable app for the Allee der Kosmonauten 20
+student dormitory in Berlin: dorm information, events with reminders, and
+live laundry booking in one place. Built end-to-end (frontend, backend,
+infrastructure) as a side project to pitch to the SSV, the dorm's student
+self-administration.
 
 ## Live demo
 
 [https://3-66-105-218.sslip.io](https://3-66-105-218.sslip.io)
 
-Running on a temporary `sslip.io` address for pre-approval testing; a real
-domain will replace it before later.
+This is an unofficial preview, not yet approved by the SSV. It runs on a
+temporary `sslip.io` address for testing; a real domain will replace it
+later.
 
 ## Overview
 
-The site's primary goal is to inform residents and visitors about the
-dormitory (about, contacts, photo gallery); its centerpiece feature is a
-real-time laundry-room booking system that replaces manual/paper-based
-machine tracking. It's built as an installable, offline-capable Progressive
-Web App, served bilingually (English/German), and designed to run on
-minimal, low-cost infrastructure appropriate for a pre-approval MVP.
+The site is meant to be the dorm's home on the web: a place to find out how
+the dorm and the SSV work, who to contact, and what's going on. Two parts
+are interactive: an events page with reminders, and a real-time laundry
+booking system, so nobody has to walk down to the basement just to check
+for a free machine.
 
-## What it does
+It's an installable, offline-capable Progressive Web App in English and
+German, designed to run on minimal, low-cost infrastructure.
+
+| Page     | What's there                                                      |
+| -------- | ----------------------------------------------------------------- |
+| Home     | Welcome page                                                      |
+| About    | What the SSV does, how to join, meetings and office hours         |
+| Events   | Upcoming and past dorm events, with optional reminders            |
+| Washing  | Live washer/dryer status, booking, and laundry room instructions  |
+| Gallery  | Photo carousel (placeholder images for now)                       |
+| Contacts | Info center, resident tutor, caretaker (placeholder data for now) |
+
+## Features
+
+### Events
+
+- **Upcoming and past events** — upcoming events in a swipeable carousel,
+  past ones in a separate list. Events are currently added directly in the
+  database; there is no admin interface yet.
+- **Reminders** — "Remind me" sends a push notification 30 minutes before
+  an event starts, and can be switched off again.
+
+### Laundry
 
 - **Live washer/dryer status** — 5 washers and 3 dryers, each showing
   "available" or a live countdown, auto-refreshed across every viewer via
@@ -31,14 +55,23 @@ minimal, low-cost infrastructure appropriate for a pre-approval MVP.
   in IndexedDB and synced automatically once back online (Background Sync
   API on Chromium, with a foreground-retry fallback on iOS Safari, which
   has no Background Sync support).
-- **Push notifications** — subscribes per-booking to a "your load is done"
-  alert, delivered via the Web Push API.
-- **Installable PWA** — a manifest and a hand-written service worker
-  (stale-while-revalidate for API data, cache-first for static assets),
-  with an install nudge specifically for iOS, where push delivery requires
-  an installed app.
+- **"Laundry done" notifications** — a push notification when the cycle
+  you started has finished.
+- **Broken-machine reports** — anyone can flag a machine as broken, with an
+  optional reason, and mark it as fixed later. Starting a cycle clears the
+  flag automatically.
+
+There are no accounts: booking and reporting run on an honor system.
+
+### Across the site
+
+- **Installable PWA** — a manifest and a hand-written service worker that
+  keeps visited pages and the last-known events and machine status available
+  offline, with an install nudge for iOS, where push delivery requires an
+  installed app.
 - **Bilingual (EN/DE)** — locale-prefixed routing (`/en/...`, `/de/...`)
   backed by a lightweight, dependency-free i18n layer.
+- **Light and dark mode**
 - **No SEO/indexing** — intentionally excluded from search engines
   (`robots.txt`, `noindex` meta) while the project awaits official
   dormitory approval.
@@ -50,12 +83,15 @@ exported (`output: "export"`) and served without a Node runtime; CSS
 Modules for styling; `react-modal`, `react-countdown`,
 `@yudiel/react-qr-scanner`.
 
-**PWA layer** — a custom service worker (no Workbox), Web Push +
-VAPID, IndexedDB for the offline write queue, and the Background Sync API
-with a manual foreground-sync fallback for browsers that lack it.
+**PWA layer** — a custom service worker (no Workbox;
+stale-while-revalidate for API data, network-first for pages and static
+assets), Web Push + VAPID, IndexedDB for the offline write queue, and the
+Background Sync API with a manual foreground-sync fallback for browsers that
+lack it.
 
-**Backend** — Node.js + Express + TypeScript, a REST API, and a polling
-job that matches finished laundry cycles to pending push subscriptions.
+**Backend** — Node.js + Express + TypeScript, a REST API for devices and
+events, and a polling job that sends push notifications for finished laundry
+cycles and events about to start.
 
 **Database** — PostgreSQL via Prisma ORM, with migrations and a seed
 script for demo data.
